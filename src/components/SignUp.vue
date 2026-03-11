@@ -4,7 +4,7 @@ import { ref } from 'vue'
   const rules = {
     required: value => !!value || 'Required.',
     min: v => v.length >= 8 || 'Min 8 characters',
-    emailMatch: () => (`The email and password you entered don't match`),
+    passwordMatch: () => password === confirmPassword ||`Password must match`,
   }
 
   const show1 = ref(false)
@@ -12,6 +12,37 @@ import { ref } from 'vue'
   const password = ref(null)
   const confirmPassword = ref(null)
   const show1confirm = ref(false)
+  //models
+  const firstname =ref(null)
+  const lastname =ref(null)
+  const email = ref(null)
+  const phoneNumber =ref(null)
+  const gender =ref(null)
+  const dob =ref(null)
+  const gymLocation = ref (null)
+
+  function signUp(){
+
+    const userDetails= {
+        name: firstname.value+ lastname.value,
+        email: email.value,
+        phone: phoneNumber.value,
+        dob: dob.value,
+
+        gender:gender.value,
+        gymLocation:gymLocation.value,
+        password:password.value,
+
+
+
+    }
+    try{
+        localStorage.setItem('userDetails', JSON.stringify(userDetails))
+    }catch(err){
+        console.error('Signup process failed',err)
+
+    }
+  }
 
 </script>
 
@@ -22,7 +53,8 @@ import { ref } from 'vue'
                 <v-col md="12">
                     <v-form>
                         <v-col md="12">
-                            <v-icon color="#FFEE00" icon="mdi-dumbbell" size="x-large" class="mt-8 mb-5"></v-icon>
+                            <!-- <v-icon color="#FFEE00" icon="mdi-dumbbell" size="x-large" class="mt-8 mb-5"></v-icon> -->
+                             <img src="\OSb5IkJHQVpsdpgcBb01WUBpHg.jpg" alt="wklfslk" style="width: 50%;height: 50%;">
                         </v-col>
                         <v-row>
                             <v-col>
@@ -34,7 +66,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">Firstname</div>
                             </v-col>
                             <v-col md="6">
-                                <v-text-field variant="outlined"></v-text-field>
+                                <v-text-field variant="outlined" v-model="firstname"></v-text-field>
                             </v-col>
                         </v-row>
                         <v-row>
@@ -42,7 +74,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">last name</div>
                             </v-col>
                             <v-col md="6">
-                                <v-text-field variant="outlined"></v-text-field>
+                                <v-text-field variant="outlined" v-model="lastname"></v-text-field>
                             </v-col>
                         </v-row>
                         <v-row>
@@ -50,7 +82,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">email</div>
                             </v-col>
                             <v-col md="6">
-                                <v-text-field variant="outlined"></v-text-field>
+                                <v-text-field variant="outlined" v-model="email"></v-text-field>
                             </v-col>
                         </v-row>
                         <v-row>
@@ -58,7 +90,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">Phone number</div>
                             </v-col>
                             <v-col md="6">
-                                <v-text-field variant="outlined" type="number"></v-text-field>
+                                <v-text-field variant="outlined" type="number" v-model="phoneNumber"></v-text-field>
                             </v-col>
                         </v-row>
                         <v-row>
@@ -66,7 +98,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">Gender</div>
                             </v-col>
                             <v-col md="6">
-                                <v-radio-group inline>
+                                <v-radio-group inline v-model="gender">
                                     <v-radio label="Male" value="Male"></v-radio>
                                     <v-radio label="female" value="female"></v-radio>
                                     <v-radio label="Creture" value="Creture"></v-radio>
@@ -78,7 +110,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">Date of Birth</div>
                             </v-col>
                             <v-col md="6">
-                                <v-date-input label="Date input"></v-date-input>
+                                <v-date-input label="Date input" v-model="dob"></v-date-input>
                             </v-col>
                         </v-row>
                         <v-row>
@@ -90,6 +122,7 @@ import { ref } from 'vue'
                                     label="Select"
                                     :items="['Kibra', 'Ogomo Valley', 'Juja', 'Kajiado']"
                                     variant = "outlined"
+                                    v-model="gymLocation"
                                 ></v-select>
                             </v-col>
                         </v-row>
@@ -116,25 +149,26 @@ import { ref } from 'vue'
                             </v-col>
                             <v-col md="6">
                                 <v-text-field
-                                    v-model="password"
+                                    v-model="confirmPassword"
                                     :append-icon="show1confirm ? 'mdi-eye' : 'mdi-eye-off'"
-                                    :rules="[rules.required, rules.min]"
+                                    :rules="[rules.required, rules.min,rules.passwordMatch]"
                                     :type="show1confirm ? 'text' : 'password'"
                                     hint="At least 8 characters"
                                     variant="outlined"
                                     name="input-10-1"
-                                    @click:append="show1confirm = !show1"
+                                    @click:append="show1confirm = !show1confirm "
                                 ></v-text-field>
                             </v-col>
                         </v-row>
                         <v-row>
                             <v-col md="12">
-                                <v-btn style="background-color:#5AFF1E" variant="elevated" width="200px">Login</v-btn>
+                                <v-btn style="background-color:#5AFF1E" variant="elevated" width="200px" @click="signUp">Sign Up</v-btn>
                             </v-col>
                         </v-row>
                         <v-row>
                             <v-col mb="12">
-                                <div>New to MacFit gym? Create a new Account</div>
+                                <div>Already have an account? 
+                                    <router-link to="/login"> login</router-link></div>
                             </v-col>
                         </v-row>
 

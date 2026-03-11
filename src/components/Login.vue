@@ -1,5 +1,10 @@
 <script setup>
 import { ref } from 'vue'
+import HomePage from './HomePage.vue'
+//import router from '@/router'
+import { useRouter } from 'vue-router'
+
+const router = useRouter();
 
   const rules = {
     required: value => !!value || 'Required.',
@@ -10,6 +15,20 @@ import { ref } from 'vue'
   const show1 = ref(false)
   const show2 = ref(true)
   const password = ref(null)
+  const username = ref(null)
+
+  function login (){
+    const userDetails= JSON.parse(localStorage.getItem('userDetails'))
+    if (username.value == userDetails.email && password.value ==userDetails.password){
+        // proceed to HomePage
+        router.push('/hompage')
+        localStorage.setItem("isLoggedIn", true);
+        router
+
+    }else{
+        console.log('invalid credentials. Try again')
+    }
+  }
 </script>
 
 
@@ -19,7 +38,8 @@ import { ref } from 'vue'
                 <v-col md="12">
                     <v-form>
                         <v-col md="12">
-                            <v-icon color="#FFEE00" icon="mdi-dumbbell" size="x-large" class="mt-8 mb-5"></v-icon>
+                            <!-- <v-icon color="#FFEE00" icon="mdi-dumbbell" size="x-large" class="mt-8 mb-5"></v-icon> -->
+                             <v-img src=""></v-img>
                         </v-col>
                         <v-row>
                             <v-col>
@@ -31,7 +51,7 @@ import { ref } from 'vue'
                                 <div class="text-title-large font-weight-medium text-right">Username</div>
                             </v-col>
                             <v-col md="6">
-                                <v-text-field variant="outlined"></v-text-field>
+                                <v-text-field variant="outlined" v-model="username"></v-text-field>
                             </v-col>
                         </v-row>
                         <v-row>
@@ -53,12 +73,13 @@ import { ref } from 'vue'
                         </v-row>
                         <v-row>
                             <v-col md="12">
-                                <v-btn style="background-color:#5AFF1E" variant="elevated" width="200px">Login</v-btn>
+                                <v-btn style="background-color:#5AFF1E" variant="elevated" width="200px" @click="login">Login</v-btn>
                             </v-col>
                         </v-row>
                         <v-row>
                             <v-col mb="12">
-                                <div>New to MacFit gym? Create a new Account</div>
+                                <div>New to MacFit gym? 
+                                    <router-link to="/signup"> Create a new Account</router-link></div>
                             </v-col>
                         </v-row>
 

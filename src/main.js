@@ -26,6 +26,14 @@ const vuetify = createVuetify({
    icons: {
     defaultSet: 'mdi', // This is already the default value - only for display purposes
   },
+  theme:{
+    light:{
+      colors:{
+        primary: "#FFEE00",
+        secondary: "#5AFF1E"
+      }
+    }
+  },
 })
 
 const app = createApp(App)

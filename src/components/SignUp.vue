@@ -1,5 +1,10 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from "vue-router";
+import {useAuth} from '../services/auth'
+
+const router = useRouter();
+const { register, loading, error } = useAuth()
 
   const rules = {
     required: value => !!value || 'Required.',
@@ -21,28 +26,33 @@ import { ref } from 'vue'
   const dob =ref(null)
   const gymLocation = ref (null)
 
-  function signUp(){
+  const signUp = async () => {
 
-    const userDetails= {
-        name: firstname.value+ lastname.value,
-        email: email.value,
-        phone: phoneNumber.value,
-        dob: dob.value,
+    loading.value = true;
+    error.value = "";
 
-        gender:gender.value,
-        gymLocation:gymLocation.value,
-        password:password.value,
+    const formData = new FormData();
+    formData.append("name", firstname.value +' '+ lastname.value,);
+    formData.append("email", email.value);
+    formData.append("phoneNumber", phoneNumber.value);
+    formData.append("dob", dob.value);
+    formData.append("gender", gender.value);
+    formData.append("gymLocation", gymLocation.value);
+    formData.append("password", password.value);
+    formData.append("role_id", 4);
 
-
-
+    try {
+        await register(formData)
+    
+        // Redirect after successful signup
+        router.push('/homepage').then(() => {
+            router.go(0); // Reloads the current route
+        });
+    } catch (err) {
+        // Error is already handled by the auth service
+        console.error('Sign up failed', err)
     }
-    try{
-        localStorage.setItem('userDetails', JSON.stringify(userDetails))
-    }catch(err){
-        console.error('Signup process failed',err)
-
-    }
-  }
+};
 
 </script>
 

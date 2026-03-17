@@ -1,5 +1,34 @@
 <script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 
+const router =useRouter();
+
+const showBundleDialog = ref(false);
+const isLoggedIn = localStorage.getItem("authToken");
+const selectedBundle = ref(null);
+const selectedPrice = ref (null);
+
+function showBundle(name, price){
+    if(isLoggedIn){
+        selectedBundle.value = name
+        selectedPrice.value = price
+        showBundleDialog.value = true
+        
+    }else{
+        router.push('/login')
+    }
+    
+}
+function subscribe(){
+         const userDetails= JSON.parse(localStorage.getItem('user'))
+         userDetails.subscription={
+            name: selectedBundle.value,
+            price: selectedPrice.value
+         }
+        localStorage.setItem('user', JSON.stringify(userDetails))
+        showBundleDialog.value = false
+    }
 </script>
 
 
@@ -9,34 +38,37 @@
                 <div class="text-display-medium mb-12">Bundles and Pricing</div>
             </v-row>
             <v-row>
+                <div class="text-label-medium font-italic">Click on a bundle to subscribe</div>
+            </v-row>
+            <v-row>
                  <v-col md="3">              
-                    <v-card class="text-center" style="padding: 10px;">
+                    <v-card class="text-center" style="padding: 10px;" @click="showBundle('Daily Pass', 500)">
                         <v-icon color="#FFEE00" icon="mdi-calendar-month" size="large" class="mt-8"></v-icon>
-                        <v-card-title color="#FFEE00">Daily pass</v-card-title>
+                        <v-card-title color="#FFEE00">Daily Pass</v-card-title>
                         <v-card-text>500 Ksh</v-card-text>
                     </v-card>
 
                  </v-col>
                  <v-col md="3">              
-                    <v-card class="text-center" style="padding: 10px;">
+                    <v-card class="text-center" style="padding: 10px;" @click="showBundle('Weekly Pass', 2000)">
                         <v-icon color="#FFEE00" icon="mdi-calendar-blank" size="large" class="mt-8"></v-icon>
-                        <v-card-title color="#FFEE00">weekly pass</v-card-title>
+                        <v-card-title color="#FFEE00">Weekly Pass</v-card-title>
                         <v-card-text>2000 Ksh</v-card-text>
                     </v-card>
 
                  </v-col>
                  <v-col md="3">              
-                    <v-card class="text-center" style="padding: 10px;">
+                    <v-card class="text-center" style="padding: 10px;" @click="showBundle('Monthly Pass', 6000)">
                         <v-icon color="#FFEE00" icon="mdi-calendar-month-outline" size="large" class="mt-8"></v-icon>
-                        <v-card-title color="#FFEE00">Monthly pass</v-card-title>
+                        <v-card-title color="#FFEE00">Monthly Pass</v-card-title>
                         <v-card-text>6000 Ksh</v-card-text>
                     </v-card>
 
                  </v-col>
                  <v-col md="3">              
-                    <v-card class="text-center" style="padding: 10px;" >
+                    <v-card class="text-center" style="padding: 10px;" @click="showBundle('Yearly Pass', 26000)" >
                         <v-icon color="#FFEE00" icon="mdi-clock-outline" size="large" class="mt-8"></v-icon>
-                        <v-card-title color="#FFEE00">Yearly pass</v-card-title>
+                        <v-card-title color="#FFEE00">Yearly Pass</v-card-title>
                         <v-card-text>26000 Ksh</v-card-text>
                     </v-card>
 
@@ -46,9 +78,9 @@
             </v-row>
             <v-row>
                 <v-col md="12">              
-                    <v-card class="text-center" style="padding: 10px;">
+                    <v-card class="text-center" style="padding: 10px;" @click="showBundle('Lifetime Pass', 306000)">
                         <v-icon color="#FFEE00" icon="mdi-star-four-points-outline" size="large" class="mt-8"></v-icon>
-                        <v-card-title color="#FFEE00">Lifetime pass</v-card-title>
+                        <v-card-title color="#FFEE00">Lifetime Pass</v-card-title>
                         <v-card-text>306,000 Ksh</v-card-text>
                     </v-card>
 
@@ -136,5 +168,21 @@
                 </v-list>
             </v-row>
         </v-container>
+          <v-dialog v-model="showBundleDialog" max-width="600" >
+
+      <v-card prepend-icon="mdi-account" title="Subscribe to Bundle" >
+        <v-card-text>
+          You are about to subscribe to {{ selectedBundle }} at {{ selectedPrice }}. Click on the button below to complete payment
+        </v-card-text>
+
+        <v-divider></v-divider>
+
+        <v-card-actions>
+         <v-spacer></v-spacer>
+          <v-btn text="Close" variant="plain" @click="showBundleDialog = false" ></v-btn>
+          <v-btn color="primary" variant="tonal" @click="subscribe()" >Subscribe</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     </template>

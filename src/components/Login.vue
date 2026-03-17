@@ -3,8 +3,10 @@ import { ref } from 'vue'
 import HomePage from './HomePage.vue'
 //import router from '@/router'
 import { useRouter } from 'vue-router'
+import { useAuth } from '../services/auth';
 
 const router = useRouter();
+const { login, loading, error } = useAuth()
 
   const rules = {
     required: value => !!value || 'Required.',
@@ -17,18 +19,28 @@ const router = useRouter();
   const password = ref(null)
   const username = ref(null)
 
-  function login (){
-    const userDetails= JSON.parse(localStorage.getItem('userDetails'))
-    if (username.value == userDetails.email && password.value ==userDetails.password){
-        // proceed to HomePage
-        router.push('/hompage')
-        localStorage.setItem("isLoggedIn", true);
-        router
-
-    }else{
-        console.log('invalid credentials. Try again')
-    }
+  async function handleLogin() {
+  
+  if (!username.value || !password.value) {
+    console.error('Email and password are required')
+    return
   }
+  
+  try {
+    await login({
+      email: username.value,
+      password: password.value
+    })
+   
+    // Redirect after successful login
+    router.push('/homepage').then(() => {
+        router.go(0); // Reloads the current route
+    });
+  } catch (err) {
+    // Error is already handled by the auth service
+    console.error('Login failed', err)
+  }
+}
 </script>
 
 
@@ -73,7 +85,7 @@ const router = useRouter();
                         </v-row>
                         <v-row>
                             <v-col md="12">
-                                <v-btn style="background-color:#5AFF1E" variant="elevated" width="200px" @click="login">Login</v-btn>
+                                <v-btn style="background-color:#5AFF1E" variant="elevated" width="200px" @click="handleLogin">Log in</v-btn>
                             </v-col>
                         </v-row>
                         <v-row>
